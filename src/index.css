@@ -1,0 +1,49 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/literata';
+@import '@fontsource-variable/inter';
+
+/*
+ * Lectio — jetons de design.
+ * Direction : papier chaud, encre sombre, accents sobres. Literata (police
+ * pensée pour la lecture longue) pour les titres et les textes ; Inter pour
+ * l'interface. Polices auto-hébergées : aucun appel à un service tiers.
+ */
+@theme {
+  --font-serif: 'Literata Variable', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Papier */
+  --color-papier: #faf7f2;
+  --color-papier-fonce: #f2ede4;
+  --color-ligne: #e4ddd1;
+
+  /* Encre */
+  --color-encre: #2a2420;
+  --color-encre-douce: #5c534c;
+  --color-encre-pale: #8a8078;
+
+  /* Accents */
+  --color-brique: #b5654a;
+  --color-brique-fonce: #8f4a34;
+  --color-sauge: #6f7f6a;
+  --color-ambre: #c08a3e;
+
+  /* États */
+  --color-succes: #4f7a5a;
+  --color-alerte: #a8432f;
+}
+
+@layer base {
+  html {
+    @apply bg-papier font-sans text-encre antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    @apply bg-brique/20;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brique;
+  }
+}
