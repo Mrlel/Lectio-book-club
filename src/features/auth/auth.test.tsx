@@ -32,6 +32,29 @@ describe('Connexion', () => {
     })
   })
 
+  it('mène au tableau de bord si la session était déjà ouverte (autre onglet)', async () => {
+    simulerSession(null)
+    serveurTest.use(
+      mswHttp.post(api('/auth/login'), () => {
+        simulerSession(unUtilisateur())
+
+        return HttpResponse.json(
+          { message: 'Vous êtes déjà connecté.', code: 'deja_connecte' },
+          { status: 409 },
+        )
+      }),
+    )
+    const utilisateur = userEvent.setup()
+    const { routeur } = rendreApplication('/connexion')
+
+    await utilisateur.type(await screen.findByLabelText('Adresse e-mail'), 'aicha@exemple.com')
+    await utilisateur.type(screen.getByLabelText('Mot de passe'), 'MotDePasse2026')
+    await utilisateur.click(screen.getByRole('button', { name: 'Se connecter' }))
+
+    await waitFor(() => expect(routeur.state.location.pathname).toBe('/tableau-de-bord'))
+    expect(screen.queryByText('Vous êtes déjà connecté.')).not.toBeInTheDocument()
+  })
+
   it('affiche l’erreur renvoyée par le serveur sous le champ concerné', async () => {
     simulerSession(null)
     serveurTest.use(

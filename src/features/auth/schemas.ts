@@ -12,9 +12,8 @@ export const email = z
 
 export const nouveauMotDePasse = z
   .string()
-  .min(12, 'Au moins 12 caractères.')
-  .regex(/\p{L}/u, 'Au moins une lettre.')
-  .regex(/\d/, 'Au moins un chiffre.')
+  .min(8, 'Au moins 8 caractères.')
+  .max(255, '255 caractères au maximum.')
 
 export const pseudo = z
   .string()
@@ -39,4 +38,4 @@ export function avecConfirmation<
   })
 }
 
-export const AIDE_MOT_DE_PASSE = 'Au moins 12 caractères, avec des lettres et des chiffres.'
+export const AIDE_MOT_DE_PASSE = 'Au moins 8 caractères.'

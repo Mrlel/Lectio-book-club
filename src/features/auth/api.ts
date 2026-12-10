@@ -21,9 +21,22 @@ export interface DonneesConnexion {
   remember: boolean
 }
 
+/**
+ * Session déjà ouverte (autre onglet, double envoi) : le serveur répond
+ * « deja_connecte ». C'est un succès pour l'interface, qui recharge alors la
+ * session et mène au tableau de bord.
+ */
+async function sansErreurSiDejaConnecte(requete: Promise<unknown>): Promise<void> {
+  try {
+    await requete
+  } catch (erreur) {
+    if (!(erreur instanceof ErreurApi && erreur.code === 'deja_connecte')) throw erreur
+  }
+}
+
 export async function seConnecter(donnees: DonneesConnexion): Promise<void> {
   await initialiserCsrf()
-  await http.post('/auth/login', donnees)
+  await sansErreurSiDejaConnecte(http.post('/auth/login', donnees))
 }
 
 export interface DonneesInscription {
@@ -36,7 +49,7 @@ export interface DonneesInscription {
 
 export async function sInscrire(donnees: DonneesInscription): Promise<void> {
   await initialiserCsrf()
-  await http.post('/auth/register', donnees)
+  await sansErreurSiDejaConnecte(http.post('/auth/register', donnees))
 }
 
 export async function seDeconnecter(): Promise<void> {
