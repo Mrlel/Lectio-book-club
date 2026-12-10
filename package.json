@@ -16,13 +16,16 @@
     "qualite": "npm run format:check && npm run lint && npm run typecheck && npm run test"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^5.3.1",
     "@fontsource-variable/literata": "^5.3.1",
+    "@fontsource-variable/schibsted-grotesk": "^5.3.1",
+    "@fontsource/dm-mono": "^5.3.1",
     "@hookform/resolvers": "^7.0.12",
     "@tanstack/react-query": "^5.108.7",
     "axios": "^1.22.0",
     "clsx": "^2.1.1",
     "lucide-react": "^1.89.0",
+    "page-flip": "^2.0.7",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.93.0",

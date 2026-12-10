@@ -1,9 +1,27 @@
-import { QueryClient } from '@tanstack/react-query'
+import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
 import { ErreurApi } from './http'
+
+const CLE_UTILISATEUR = ['utilisateur']
 
 /** Fabrique du client TanStack Query (une instance par application ou par test). */
 export function creerQueryClient(): QueryClient {
-  return new QueryClient({
+  /*
+   * Session expirée ou compte suspendu en cours d'utilisation : on oublie
+   * l'utilisateur, et la garde d'authentification renvoie vers la connexion.
+   */
+  const surErreur = (erreur: unknown) => {
+    if (
+      erreur instanceof ErreurApi &&
+      erreur.sessionPerdue &&
+      queryClient.getQueryData(CLE_UTILISATEUR)
+    ) {
+      queryClient.setQueryData(CLE_UTILISATEUR, null)
+    }
+  }
+
+  const queryClient: QueryClient = new QueryClient({
+    queryCache: new QueryCache({ onError: surErreur }),
+    mutationCache: new MutationCache({ onError: surErreur }),
     defaultOptions: {
       queries: {
         staleTime: 30_000,
@@ -16,4 +34,6 @@ export function creerQueryClient(): QueryClient {
       mutations: { retry: false },
     },
   })
+
+  return queryClient
 }

@@ -26,12 +26,20 @@ export async function initialiserCsrf(): Promise<void> {
 export class ErreurApi extends Error {
   readonly statut: number
   readonly erreurs: Record<string, string[]>
+  /** Code métier facultatif renvoyé par l'API (ex. « email_non_verifie »). */
+  readonly code: string | null
 
-  constructor(message: string, statut: number, erreurs: Record<string, string[]> = {}) {
+  constructor(
+    message: string,
+    statut: number,
+    erreurs: Record<string, string[]> = {},
+    code: string | null = null,
+  ) {
     super(message)
     this.name = 'ErreurApi'
     this.statut = statut
     this.erreurs = erreurs
+    this.code = code
   }
 
   get estValidation(): boolean {
@@ -41,11 +49,25 @@ export class ErreurApi extends Error {
   get estNonAuthentifie(): boolean {
     return this.statut === 401
   }
+
+  get estIntrouvable(): boolean {
+    return this.statut === 404
+  }
+
+  get estInterdit(): boolean {
+    return this.statut === 403
+  }
+
+  /** Session perdue : non authentifié ou compte suspendu entre-temps. */
+  get sessionPerdue(): boolean {
+    return this.statut === 401 || this.code === 'compte_suspendu'
+  }
 }
 
 interface CorpsErreur {
   message?: string
   errors?: Record<string, string[]>
+  code?: string
 }
 
 const MESSAGE_RESEAU = 'Impossible de joindre le serveur. Vérifiez votre connexion.'
@@ -63,9 +85,15 @@ export function normaliserErreur(erreur: unknown): ErreurApi {
     }
 
     const { status, data } = erreur.response as { status: number; data?: CorpsErreur }
-    const message = status >= 500 ? MESSAGE_INATTENDU : (data?.message ?? MESSAGE_INATTENDU)
+    const message =
+      status >= 500
+        ? MESSAGE_INATTENDU
+        : status === 413
+          ? // Peut venir du serveur web (page HTML) : message toujours en français.
+            'Le fichier envoyé dépasse la taille acceptée par le serveur.'
+          : (data?.message ?? MESSAGE_INATTENDU)
 
-    return new ErreurApi(message, status, data?.errors ?? {})
+    return new ErreurApi(message, status, data?.errors ?? {}, data?.code ?? null)
   }
 
   return new ErreurApi(MESSAGE_INATTENDU, 0)

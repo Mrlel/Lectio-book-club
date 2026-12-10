@@ -1,6 +1,7 @@
 /// <reference types="vitest/config" />
 import { fileURLToPath, URL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
+import { ressourcesPdfjs } from './ressourcesPdfjs.ts'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
 
@@ -16,9 +17,23 @@ export default defineConfig(({ mode }) => {
   const proxy = { target: api, changeOrigin: false }
 
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), ressourcesPdfjs()],
     resolve: {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    },
+    build: {
+      rollupOptions: {
+        output: {
+          // Bibliothèques dans des fichiers distincts : mises en cache par le
+          // navigateur indépendamment du code de l'application.
+          manualChunks: {
+            react: ['react', 'react-dom', 'react-router'],
+            donnees: ['@tanstack/react-query', 'axios'],
+            formulaires: ['react-hook-form', '@hookform/resolvers', 'zod'],
+            markdown: ['react-markdown'],
+          },
+        },
+      },
     },
     server: {
       port: 5173,

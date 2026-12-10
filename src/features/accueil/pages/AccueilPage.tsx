@@ -1,79 +1,119 @@
-import { BookOpen, NotebookPen, Users } from 'lucide-react'
+import { BookA, NotebookPen, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { useSyncExternalStore } from 'react'
+import { Link } from 'react-router'
+import { BoutonLien } from '@/components/ui/Bouton'
 import { Logo } from '@/components/ui/Logo'
+import { useUtilisateur } from '@/features/auth/session'
+import { BandeLivres } from '../components/BandeLivres'
+import { LIVRES_CELEBRES } from '../livresCelebres'
 
-interface Pilier {
+interface Fonction {
   icone: LucideIcon
   titre: string
   texte: string
 }
 
-const PILIERS: Pilier[] = [
+const FONCTIONS: Fonction[] = [
   {
     icone: NotebookPen,
-    titre: 'Votre carnet de lecture',
+    titre: 'Tenez votre carnet',
     texte:
-      'Consignez chaque séance, vos impressions et les passages qui vous ont marqué, livre après livre.',
+      'Séances, notes et ressentis réunis, privés tant que vous ne décidez pas de les partager.',
   },
   {
-    icone: BookOpen,
-    titre: 'Un vocabulaire qui grandit',
-    texte:
-      'Notez les mots rencontrés au fil des pages et révisez-les jusqu’à ce qu’ils deviennent les vôtres.',
+    icone: BookA,
+    titre: 'Cultivez vos mots',
+    texte: 'Chaque mot rencontré rejoint votre dictionnaire et revient en révision.',
   },
   {
     icone: Users,
-    titre: 'Des cercles de lecteurs',
-    texte:
-      'Rejoignez un club ou créez le vôtre : un espace privé pour échanger idées, avis et recommandations.',
+    titre: 'Lisez ensemble',
+    texte: 'Créez le cercle de vos amis ou rejoignez un club, chacun dans son espace.',
   },
 ]
 
-/** Page d'accueil publique. */
+// Les deux bandes se partagent la liste : chacune montre des livres différents.
+const MILIEU = Math.ceil(LIVRES_CELEBRES.length / 2)
+const BANDE_HAUTE = LIVRES_CELEBRES.slice(0, MILIEU)
+const BANDE_BASSE = LIVRES_CELEBRES.slice(MILIEU)
+
+const REQUETE_TELEPHONE = '(max-width: 639px)'
+
+function useTelephone() {
+  return useSyncExternalStore(
+    (rappel) => {
+      if (typeof window.matchMedia !== 'function') return () => undefined
+      const requete = window.matchMedia(REQUETE_TELEPHONE)
+      requete.addEventListener('change', rappel)
+
+      return () => requete.removeEventListener('change', rappel)
+    },
+    () => typeof window.matchMedia === 'function' && window.matchMedia(REQUETE_TELEPHONE).matches,
+    () => false,
+  )
+}
+
+/**
+ * Page d'accueil publique : des livres connus qui défilent, puis les deux
+ * portes d'entrée et ce que l'on fait dans Lectorum.
+ */
 export function AccueilPage() {
+  const { data: utilisateur } = useUtilisateur()
+  const telephone = useTelephone()
+
   return (
-    <div className="min-h-dvh">
-      <header className="mx-auto flex max-w-5xl items-center justify-between px-6 py-6">
-        <Logo />
+    <div className="pb-14">
+      <header className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-4 px-6 pt-6 sm:px-8">
+        <Logo className="text-[32px]" />
+        <nav aria-label="Navigation du site" className="flex flex-wrap items-center gap-5.5">
+          {utilisateur ? (
+            <BoutonLien to="/tableau-de-bord">Mon tableau de bord</BoutonLien>
+          ) : (
+            <>
+              <Link to="/connexion">Connexion</Link>
+              <BoutonLien to="/inscription">Créer un compte</BoutonLien>
+            </>
+          )}
+        </nav>
       </header>
 
       <main>
-        <section className="mx-auto max-w-3xl px-6 pt-16 pb-20 text-center sm:pt-24">
-          <p className="mb-5 text-sm font-medium tracking-[0.2em] text-brique uppercase">
-            Carnets de lecture partagés
-          </p>
-          <h1 className="font-serif text-4xl leading-tight font-semibold text-balance sm:text-5xl">
-            Lire, noter, retenir — et en parler.
-          </h1>
-          <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-pretty text-encre-douce">
-            Lectio accompagne vos lectures : une bibliothèque personnelle, un carnet pour vos
-            réflexions, un dictionnaire qui s’enrichit et des communautés de passionnés. Gratuit,
-            pour tout le monde.
-          </p>
-        </section>
+        <h1 className="sr-only">
+          Lectorum, le carnet de lecture numérique pour noter, apprendre et partager
+        </h1>
 
         <section
-          aria-labelledby="titre-piliers"
-          className="border-t border-ligne bg-papier-fonce/60"
+          aria-label="Des livres que l’on garde en mémoire"
+          className="flex flex-col gap-6 pt-12 pb-10 sm:gap-8 sm:pt-16 sm:pb-14"
         >
-          <h2 id="titre-piliers" className="sr-only">
-            Ce que propose Lectio
-          </h2>
-          <ul className="mx-auto grid max-w-5xl gap-10 px-6 py-16 sm:grid-cols-3">
-            {PILIERS.map(({ icone: Icone, titre, texte }) => (
-              <li key={titre}>
-                <Icone className="mb-4 size-6 text-brique" strokeWidth={1.5} aria-hidden="true" />
-                <h3 className="font-serif text-lg font-semibold">{titre}</h3>
-                <p className="mt-2 leading-relaxed text-encre-douce">{texte}</p>
-              </li>
-            ))}
-          </ul>
+          <BandeLivres livres={BANDE_HAUTE} largeur={telephone ? 128 : 188} duree={55} />
+          <BandeLivres livres={BANDE_BASSE} largeur={telephone ? 108 : 156} duree={65} inverse />
+        </section>
+
+        <div className="mx-auto flex max-w-[1180px] flex-wrap justify-center gap-3 px-6 sm:px-8">
+          <BoutonLien to={utilisateur ? '/tableau-de-bord' : '/inscription'}>
+            Commencer mon carnet
+          </BoutonLien>
+          <BoutonLien to="/communautes?onglet=decouvrir" variante="secondaire">
+            Découvrir les communautés
+          </BoutonLien>
+        </div>
+
+        <section
+          id="fonctions"
+          aria-label="Fonctions"
+          className="mx-auto mt-16 flex max-w-[1180px] flex-wrap gap-8 px-6 sm:mt-20 sm:px-8"
+        >
+          {FONCTIONS.map(({ icone: Icone, titre, texte }) => (
+            <div key={titre} className="flex-[1_1_260px] border-t border-ligne-forte pt-5">
+              <Icone aria-hidden="true" className="size-6 text-accent" strokeWidth={1.6} />
+              <h2 className="mt-3 mb-1.5 titre-display text-2xl font-medium">{titre}</h2>
+              <p className="text-encre-douce">{texte}</p>
+            </div>
+          ))}
         </section>
       </main>
-
-      <footer className="mx-auto max-w-5xl px-6 py-10 text-sm text-encre-pale">
-        Lectio — plateforme libre et gratuite pour les passionnés de lecture.
-      </footer>
     </div>
   )
 }

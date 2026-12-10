@@ -1,0 +1,101 @@
+/* Lecteur PDF à pages tournées : compléments aux styles injectés par page-flip. */
+
+.lecteur-pdf {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+.lecteur-pdf--pret {
+  opacity: 1;
+}
+
+.livre-pdf {
+  width: 100%;
+  max-height: 100%;
+  margin: 0 auto;
+  /* Le geste horizontal tourne la page ; le défilement vertical reste possible. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.page-pdf {
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgb(15 15 16 / 6%);
+}
+
+.page-pdf canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  visibility: hidden;
+}
+
+.page-pdf--rendue canvas {
+  visibility: visible;
+}
+
+/* Tant que la page n'est pas dessinée : son numéro, jamais un écran vide. */
+.page-pdf__repere {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.09em;
+  color: #b5b5b0;
+  background: linear-gradient(100deg, #fff 40%, #f5f5f2 50%, #fff 60%) 0 0 / 300% 100%;
+  animation: page-pdf-attente 1.4s linear infinite;
+}
+
+.page-pdf--rendue .page-pdf__repere {
+  display: none;
+}
+
+.page-pdf--erreur .page-pdf__repere {
+  animation: none;
+  background: #fff;
+}
+
+@keyframes page-pdf-attente {
+  to {
+    background-position: -300% 0;
+  }
+}
+
+.lecteur-pdf__sablier {
+  width: 28px;
+  height: 36px;
+  border: 1px solid var(--color-encre);
+  border-left-width: 3px;
+  animation: lecteur-sablier 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes lecteur-sablier {
+  from {
+    transform: perspective(120px) rotateY(0deg);
+  }
+  to {
+    transform: perspective(120px) rotateY(-60deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lecteur-pdf,
+  .page-pdf__repere,
+  .lecteur-pdf__sablier {
+    transition: none;
+    animation: none;
+  }
+}

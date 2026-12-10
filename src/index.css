@@ -1,49 +1,555 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/schibsted-grotesk';
 @import '@fontsource-variable/literata';
-@import '@fontsource-variable/inter';
+@import '@fontsource-variable/literata/opsz-italic.css';
+@import '@fontsource/dm-mono/400.css';
+@import '@fontsource/dm-mono/500.css';
 
 /*
- * Lectio — jetons de design.
- * Direction : papier chaud, encre sombre, accents sobres. Literata (police
- * pensée pour la lecture longue) pour les titres et les textes ; Inter pour
- * l'interface. Polices auto-hébergées : aucun appel à un service tiers.
+ * Lectorum — jetons de design (maquette de l'interface, version éditoriale).
+ * Fond blanc, encre presque noire, vermillon pour l'action et l'accent,
+ * jaune surligneur pour les passages mis en valeur ; filets plutôt que cartes,
+ * angles quasi droits, pas d'ombres.
+ * Schibsted Grotesk pour l'interface et les titres, Literata pour les textes
+ * de lecture (notes, citations), DM Mono pour les étiquettes et les chiffres.
+ * Polices auto-hébergées : aucun appel tiers.
  */
 @theme {
-  --font-serif: 'Literata Variable', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Schibsted Grotesk Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-lecture: 'Literata Variable', Georgia, 'Times New Roman', serif;
+  --font-mono: 'DM Mono', ui-monospace, 'SFMono-Regular', monospace;
 
-  /* Papier */
-  --color-papier: #faf7f2;
-  --color-papier-fonce: #f2ede4;
-  --color-ligne: #e4ddd1;
+  /* Surfaces et filets */
+  --color-fond: #ffffff;
+  --color-fond-doux: #f5f5f2;
+  --color-ligne: #e4e4e0;
+  --color-ligne-forte: #0f0f10;
+  --color-piste: #e4e4e0;
+  /* Contour des champs : contraste ≥ 3:1 sur blanc et sur fond doux (WCAG 1.4.11). */
+  --color-bordure-champ: #8a8a86;
 
   /* Encre */
-  --color-encre: #2a2420;
-  --color-encre-douce: #5c534c;
-  --color-encre-pale: #8a8078;
+  --color-encre: #0f0f10;
+  --color-encre-douce: #6a6a68;
 
-  /* Accents */
-  --color-brique: #b5654a;
-  --color-brique-fonce: #8f4a34;
-  --color-sauge: #6f7f6a;
-  --color-ambre: #c08a3e;
+  /* Action et accent : vermillon */
+  --color-accent: #cc3a0c;
+  --color-accent-fonce: #a52f09;
+  --color-accent-pale: #ffe1d6;
+
+  /* Surligneur */
+  --color-surligneur: #ffe75e;
 
   /* États */
-  --color-succes: #4f7a5a;
-  --color-alerte: #a8432f;
+  --color-danger: #b3261e;
+  --color-danger-pale: #fbe9e7;
+  --color-succes: #1f6b3a;
+  --color-succes-pale: #e7f3eb;
+
+  --radius-xs: 2px;
+  /* Boutons d'action et champs de formulaire : un arrondi léger. */
+  --radius-controle: 6px;
+  --shadow-flottant: 0 12px 32px -16px rgb(15 15 16 / 0.35);
+}
+
+/*
+ * Champ de saisie : cadre net sur fond blanc, survol plus foncé, focus
+ * vermillon avec halo, erreur en rouge. Les variantes (compact, sombre)
+ * et les marges internes particulières passent par des utilitaires.
+ */
+@layer components {
+  .champ {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--color-bordure-champ);
+    border-radius: var(--radius-controle);
+    background-color: var(--color-fond);
+    color: var(--color-encre);
+    /* 16 px : pas de zoom automatique sur iOS. */
+    font-size: 16px;
+    line-height: 1.45;
+    transition:
+      border-color 120ms ease,
+      box-shadow 120ms ease,
+      background-color 120ms ease;
+  }
+
+  .champ::placeholder {
+    color: var(--color-encre-douce);
+    opacity: 1;
+  }
+
+  .champ:hover:not(:disabled, [readonly], :focus-within) {
+    border-color: var(--color-encre);
+  }
+
+  .champ:focus-visible,
+  .champ:has(:focus-visible) {
+    outline: none;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px rgb(204 58 12 / 0.22);
+  }
+
+  .champ[aria-invalid='true'],
+  .champ:has([aria-invalid='true']) {
+    border-color: var(--color-danger);
+    background-color: #fffafa;
+  }
+
+  .champ[aria-invalid='true']:focus-visible {
+    box-shadow: 0 0 0 3px rgb(179 38 30 / 0.22);
+  }
+
+  .champ:disabled,
+  .champ[readonly] {
+    border-color: var(--color-ligne);
+    background-color: var(--color-fond-doux);
+    color: var(--color-encre-douce);
+  }
+
+  .champ:disabled {
+    cursor: not-allowed;
+  }
+
+  textarea.champ {
+    resize: vertical;
+  }
+
+  /* Liste déroulante : flèche dessinée, identique sur tous les navigateurs. */
+  select.champ {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f0f10' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 16px;
+    cursor: pointer;
+  }
+
+  /* Compact : barres de filtres, pagination du lecteur. */
+  .champ-compact {
+    min-height: 2.75rem;
+    padding-top: 0.375rem;
+    padding-bottom: 0.375rem;
+  }
+
+  /* Sur fond noir (révision du vocabulaire). */
+  .champ-sombre {
+    border-color: rgb(255 255 255 / 0.55);
+    background-color: rgb(255 255 255 / 0.06);
+    color: #fff;
+  }
+
+  .champ-sombre:hover:not(:disabled, [readonly], :focus-within) {
+    border-color: #fff;
+  }
+
+  .champ-sombre:focus-visible {
+    border-color: var(--color-surligneur);
+    box-shadow: 0 0 0 3px rgb(255 231 94 / 0.3);
+  }
+
+  .champ-sombre[readonly] {
+    border-color: rgb(255 255 255 / 0.25);
+    background-color: transparent;
+    color: #fff;
+  }
+
+  /* Sélecteur de fichier natif : bouton lisible. */
+  .champ-fichier::file-selector-button {
+    margin-right: 0.75rem;
+    min-height: 2.5rem;
+    padding: 0 0.875rem;
+    border: 1px solid var(--color-encre);
+    border-radius: var(--radius-controle);
+    background: var(--color-fond);
+    color: var(--color-encre);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .champ-fichier::file-selector-button:hover {
+    background: var(--color-encre);
+    color: #fff;
+  }
+}
+
+/*
+ * Mouvement : squelettes et apparition du contenu. Durées courtes, sorties
+ * en décélération, rien qui rebondisse ; tout est coupé si le système
+ * demande moins d'animations.
+ */
+@layer components {
+  /* Le squelette n'apparaît qu'après 120 ms : pas de clignotement si les données sont déjà là. */
+  .squelette-zone {
+    animation: squelette-entree 220ms ease-out 120ms both;
+  }
+
+  .squelette {
+    border-radius: var(--radius-xs);
+    background: linear-gradient(
+        100deg,
+        transparent 30%,
+        rgb(255 255 255 / 0.65) 50%,
+        transparent 70%
+      )
+      var(--color-fond-doux);
+    background-size: 220% 100%;
+    background-repeat: no-repeat;
+    animation: squelette-reflet 1.5s ease-in-out infinite;
+  }
+
+  .squelette-sombre {
+    background-color: rgb(255 255 255 / 0.1);
+    background-image: linear-gradient(
+      100deg,
+      transparent 30%,
+      rgb(255 255 255 / 0.08) 50%,
+      transparent 70%
+    );
+  }
+
+  /* Contenu qui remplace un squelette : fondu et léger glissement. */
+  .apparition {
+    animation: contenu-entree 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  /* Listes : les premiers éléments arrivent en cascade (35 ms d'écart, 8 au plus). */
+  .cascade > * {
+    animation: contenu-entree 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .cascade > :nth-child(2) {
+    animation-delay: 35ms;
+  }
+  .cascade > :nth-child(3) {
+    animation-delay: 70ms;
+  }
+  .cascade > :nth-child(4) {
+    animation-delay: 105ms;
+  }
+  .cascade > :nth-child(5) {
+    animation-delay: 140ms;
+  }
+  .cascade > :nth-child(6) {
+    animation-delay: 175ms;
+  }
+  .cascade > :nth-child(7) {
+    animation-delay: 210ms;
+  }
+  .cascade > :nth-child(n + 8) {
+    animation-delay: 245ms;
+  }
+
+  /* Liste en cours de mise à jour (filtre, page) : estompée, sans disparaître. */
+  .actualisation {
+    transition: opacity 160ms ease;
+  }
+  .actualisation[aria-busy='true'] {
+    opacity: 0.55;
+  }
+}
+
+@keyframes squelette-entree {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes squelette-reflet {
+  from {
+    background-position: 160% 0;
+  }
+  to {
+    background-position: -60% 0;
+  }
+}
+
+@keyframes contenu-entree {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/*
+ * Bande défilante de la page d'accueil : défilement continu, bords fondus,
+ * pause au survol ou au focus.
+ */
+@layer components {
+  .bande-defilante {
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  }
+
+  .defilement {
+    animation: defilement var(--duree, 60s) linear infinite;
+  }
+
+  .defilement[data-sens='inverse'] {
+    animation-direction: reverse;
+  }
+
+  .bande-defilante:hover .defilement,
+  .bande-defilante:focus-within .defilement {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bande-defilante {
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .defilement {
+      animation: none;
+    }
+  }
+}
+
+@keyframes defilement {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/*
+ * Signet (ruban de marque-page, comme dans le logo) : il marque la rubrique
+ * où l'on se trouve et descend du filet quand il apparaît.
+ */
+@layer components {
+  .signet {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 70%, 0 100%);
+    transform-origin: top;
+    animation: signet-descente 260ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  }
+
+  /* Onglet « Séance » : un marque-page qui dépasse du filet, entaillé en haut. */
+  .onglet-marque-page {
+    clip-path: polygon(0 0, 50% 7px, 100% 0, 100% 100%, 0 100%);
+  }
+}
+
+@keyframes signet-descente {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/*
+ * Barres d'onglets : une seule ligne qui défile au doigt sur petit écran,
+ * sans barre de défilement visible. Le filet du bas est une ombre interne
+ * (le défilement horizontal rognerait un trait débordant).
+ */
+@layer components {
+  .barre-onglets {
+    display: flex;
+    flex-wrap: nowrap;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    box-shadow: inset 0 -1px 0 var(--color-ligne);
+  }
+
+  .barre-onglets::-webkit-scrollbar {
+    display: none;
+  }
+
+  .barre-onglets > * {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}
+
+/*
+ * Boîtes de dialogue : fondu léger sur grand écran ; sur téléphone, feuille
+ * qui monte du bas de l'écran, comme dans une application.
+ */
+@layer components {
+  .dialogue-anime[open] {
+    animation: dialogue-entree 220ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  }
+
+  .dialogue-anime[open]::backdrop {
+    animation: voile-entree 220ms ease-out both;
+  }
+
+  @media (max-width: 639px) {
+    .dialogue-anime[open] {
+      animation: feuille-entree 280ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
+    }
+  }
+}
+
+@keyframes dialogue-entree {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@keyframes feuille-entree {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes voile-entree {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
+ * Panneaux flottants (sélecteur d'espace, bulles d'aide) : un filet léger,
+ * des angles adoucis, une ombre en deux couches. Ils s'ouvrent en glissant
+ * depuis leur déclencheur et s'effacent plus vite qu'ils n'apparaissent.
+ */
+@layer components {
+  .panneau-flottant {
+    border: 1px solid var(--color-ligne);
+    border-radius: 12px;
+    background: var(--color-fond);
+    box-shadow:
+      0 1px 2px rgb(15 15 16 / 0.06),
+      0 18px 40px -18px rgb(15 15 16 / 0.32);
+    transform-origin: var(--origine-panneau, top left);
+    animation: panneau-entree 200ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  }
+
+  .panneau-flottant[data-sortant] {
+    pointer-events: none;
+    animation: panneau-sortie 130ms ease-in both;
+  }
+}
+
+@keyframes panneau-entree {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+}
+
+@keyframes panneau-sortie {
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .squelette,
+  .squelette-zone,
+  .apparition,
+  .cascade > *,
+  .panneau-flottant,
+  .dialogue-anime[open],
+  .dialogue-anime[open]::backdrop,
+  .signet {
+    animation: none;
+  }
+}
+
+/* Grand titre : grotesque serrée. */
+@utility titre-display {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
+/* Étiquette : capitales espacées en chasse fixe. */
+@utility etiquette {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.09em;
+  line-height: 1.4;
+  text-transform: uppercase;
 }
 
 @layer base {
   html {
-    @apply bg-papier font-sans text-encre antialiased;
+    @apply bg-fond font-sans text-[15px] leading-normal text-encre antialiased;
     text-rendering: optimizeLegibility;
   }
 
+  a {
+    @apply text-encre transition-colors hover:text-accent;
+  }
+
+  mark {
+    @apply bg-surligneur px-0.5 text-encre;
+  }
+
   ::selection {
-    @apply bg-brique/20;
+    @apply bg-surligneur;
   }
 
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-brique;
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/*
+ * Transitions de page (API View Transitions, déclenchées par le routeur) :
+ * la page sortante s'efface en remontant légèrement, la nouvelle entre par un
+ * glissement doux. La barre latérale, hors de « .transition-page », ne bouge
+ * pas ; le reste de l'écran fait un simple fondu.
+ */
+@utility transition-page {
+  view-transition-name: page;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+  animation-timing-function: ease;
+}
+
+/* Le contenu change de hauteur : pas de morphing du cadre, seulement les vues. */
+::view-transition-group(page) {
+  animation: none;
+}
+
+::view-transition-old(page) {
+  animation: page-sortie 140ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(page) {
+  animation: page-entree 340ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both;
+}
+
+@keyframes page-sortie {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes page-entree {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
