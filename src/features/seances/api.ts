@@ -82,6 +82,7 @@ export function useCreerSeance() {
   const apres = useApresEcriture()
 
   return useMutation({
+    meta: { succes: 'Séance enregistrée.' },
     mutationFn: async ({ carnetId, donnees }: { carnetId: string; donnees: DonneesSeance }) =>
       (
         await http.post<Enveloppe<Seance>>(
@@ -97,6 +98,7 @@ export function useModifierSeance(id: string) {
   const apres = useApresEcriture()
 
   return useMutation({
+    meta: { succes: 'Séance enregistrée.' },
     mutationFn: async (donnees: DonneesSeance) =>
       (await http.patch<Enveloppe<Seance>>(`/reading-sessions/${id}`, donnees)).data.data,
     onSuccess: apres,
@@ -108,6 +110,7 @@ export function useSupprimerSeance(id: string) {
   const apres = useApresEcriture()
 
   return useMutation({
+    meta: { succes: 'Séance supprimée.' },
     mutationFn: async () => {
       await http.delete(`/reading-sessions/${id}`)
     },

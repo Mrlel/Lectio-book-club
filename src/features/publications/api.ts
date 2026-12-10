@@ -99,6 +99,12 @@ export function useCreerPublication(espace: Espace) {
   const rafraichir = useRafraichir(espace)
 
   return useMutation({
+    meta: {
+      succes: (publication) =>
+        (publication as { statut?: string }).statut === 'en_attente'
+          ? null
+          : 'Publication partagée.',
+    },
     mutationFn: async (donnees: DonneesPublication) =>
       (await http.post<Enveloppe<Publication>>(`${prefixe(espace)}/posts`, donnees)).data.data,
     onSuccess: rafraichir,
@@ -109,6 +115,7 @@ export function useModifierPublication(espace: Espace) {
   const rafraichir = useRafraichir(espace)
 
   return useMutation({
+    meta: { succes: 'Publication modifiée.' },
     mutationFn: async ({
       id,
       ...donnees
@@ -131,6 +138,7 @@ export function useSupprimerPublication(espace: Espace) {
   const rafraichir = useRafraichir(espace)
 
   return useMutation({
+    meta: { succes: 'Publication supprimée.' },
     mutationFn: async (id: string) => {
       await http.delete(`${prefixe(espace)}/posts/${encodeURIComponent(id)}`)
     },
@@ -144,6 +152,18 @@ export function useModererPublication(espace: Espace) {
   const rafraichir = useRafraichir(espace)
 
   return useMutation({
+    meta: {
+      succes: (_d, variables) =>
+        (
+          ({
+            hide: 'Publication masquée.',
+            restore: 'Publication rétablie.',
+            pin: 'Publication épinglée.',
+            unpin: 'Publication désépinglée.',
+            approve: 'Publication validée.',
+          }) as Record<string, string>
+        )[(variables as { action: string }).action] ?? null,
+    },
     mutationFn: async ({
       id,
       action,
@@ -180,6 +200,9 @@ export function useFavori(espace: Espace, id: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
+    meta: {
+      succes: (_d, ajouter) => (ajouter ? 'Ajouté à vos favoris.' : 'Retiré de vos favoris.'),
+    },
     mutationFn: async (ajouter: boolean) => {
       const url = `${prefixe(espace)}/posts/${encodeURIComponent(id)}/bookmark`
       const reponse = ajouter

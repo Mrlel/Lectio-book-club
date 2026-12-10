@@ -8,6 +8,7 @@ import { Logo } from '@/components/ui/Logo'
 import { BoutonRenvoyerVerification } from '@/features/auth/components/BoutonRenvoyerVerification'
 import { useDeconnexion, useUtilisateurConnecte } from '@/features/auth/session'
 import { Cloche } from '@/features/notifications/components/Cloche'
+import { useAlerteNotifications } from '@/features/notifications/useAlerteNotifications'
 import { MenuApplication } from './MenuApplication'
 import { NAVIGATION, NAVIGATION_MOBILE } from './navigation'
 import { SelecteurEspace } from './SelecteurEspace'
@@ -21,6 +22,7 @@ export function CoqueApplication() {
   const deconnexion = useDeconnexion()
   const navigate = useNavigate()
   const { pathname } = useLocation()
+  useAlerteNotifications()
   const [menuOuvert, setMenuOuvert] = useState(false)
   // Une navigation (lien, retour arrière) ferme le menu.
   const [cheminMenu, setCheminMenu] = useState(pathname)

@@ -124,45 +124,52 @@ function useApresEcriture() {
   }
 }
 
-function useEcriture<TDonnees, TResultat>(ecrire: (donnees: TDonnees) => Promise<TResultat>) {
+function useEcriture<TDonnees, TResultat>(
+  ecrire: (donnees: TDonnees) => Promise<TResultat>,
+  succes?: string,
+) {
   const apres = useApresEcriture()
 
-  return useMutation({ mutationFn: ecrire, onSuccess: apres })
+  return useMutation({ mutationFn: ecrire, onSuccess: apres, meta: { succes } })
 }
 
 export const useCreerNote = () =>
   useEcriture(
     async (donnees: DonneesNote) =>
       (await http.post<Enveloppe<Note>>('/reading-notes', donnees)).data.data,
+    'Note enregistrée.',
   )
 
 export const useModifierNote = (id: string) =>
   useEcriture(
     async (donnees: Partial<DonneesNote>) =>
       (await http.patch<Enveloppe<Note>>(`/reading-notes/${id}`, donnees)).data.data,
+    'Note enregistrée.',
   )
 
 export const useSupprimerNote = (id: string) =>
   useEcriture(async () => {
     await http.delete(`/reading-notes/${id}`)
-  })
+  }, 'Note supprimée.')
 
 export const useCreerCitation = () =>
   useEcriture(
     async (donnees: DonneesCitation) =>
       (await http.post<Enveloppe<Citation>>('/quotes', donnees)).data.data,
+    'Citation enregistrée.',
   )
 
 export const useModifierCitation = (id: string) =>
   useEcriture(
     async (donnees: Partial<DonneesCitation>) =>
       (await http.patch<Enveloppe<Citation>>(`/quotes/${id}`, donnees)).data.data,
+    'Citation enregistrée.',
   )
 
 export const useSupprimerCitation = (id: string) =>
   useEcriture(async () => {
     await http.delete(`/quotes/${id}`)
-  })
+  }, 'Citation supprimée.')
 
 export function useCategoriesNotes() {
   return useQuery({
@@ -175,15 +182,17 @@ export const useCreerCategorie = () =>
   useEcriture(
     async (donnees: { nom: string; couleur?: string | null }) =>
       (await http.post<Enveloppe<CategorieNote>>('/note-categories', donnees)).data.data,
+    'Classement créé.',
   )
 
 export const useModifierCategorie = () =>
   useEcriture(
     async ({ id, ...donnees }: { id: string; nom: string }) =>
       (await http.patch<Enveloppe<CategorieNote>>(`/note-categories/${id}`, donnees)).data.data,
+    'Classement renommé.',
   )
 
 export const useSupprimerCategorie = () =>
   useEcriture(async (id: string) => {
     await http.delete(`/note-categories/${id}`)
-  })
+  }, 'Classement supprimé.')

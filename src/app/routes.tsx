@@ -1,4 +1,5 @@
 import { Navigate, type RouteObject } from 'react-router'
+import { Racine } from './Racine'
 import { CoqueApplication } from '@/components/layout/CoqueApplication'
 import { AccueilPage } from '@/features/accueil/pages/AccueilPage'
 import { GardeAuthentifie, GardeInvite } from '@/features/auth/components/Gardes'
@@ -54,6 +55,7 @@ import { PageIntrouvable } from './pages/PageIntrouvable'
  */
 export const routes: RouteObject[] = [
   {
+    element: <Racine />,
     errorElement: <ErreurRoute />,
     children: [
       { index: true, element: <AccueilPage /> },

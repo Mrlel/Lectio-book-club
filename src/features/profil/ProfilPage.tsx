@@ -34,6 +34,7 @@ import {
   useModifierProfil,
   useSessions,
 } from './api'
+import { toast } from '@/lib/toast'
 
 export function ProfilPage() {
   return (
@@ -98,7 +99,6 @@ const versFormulaire = (u: Utilisateur): ValeursProfil => ({
 function SectionProfil() {
   const utilisateur = useUtilisateurConnecte()
   const modification = useModifierProfil()
-  const [message, setMessage] = useState<string | null>(null)
   const [erreurGenerale, setErreurGenerale] = useState<string | null>(null)
   const fuseaux = useMemo(() => {
     const liste = Intl.supportedValuesOf('timeZone')
@@ -121,7 +121,6 @@ function SectionProfil() {
 
   const soumettre = handleSubmit(async ({ biographie, ...valeurs }) => {
     setErreurGenerale(null)
-    setMessage(null)
     const emailModifie = Boolean(dirtyFields.email)
     try {
       const misAJour = await modification.mutateAsync({
@@ -129,11 +128,13 @@ function SectionProfil() {
         biographie: biographie.trim() || null,
       })
       reset(versFormulaire(misAJour))
-      setMessage(
-        emailModifie
-          ? `Profil enregistré. Confirmez votre nouvelle adresse grâce au lien envoyé à ${misAJour.email}.`
-          : 'Profil enregistré.',
-      )
+      if (emailModifie) {
+        toast.succes('Profil enregistré.', {
+          detail: `Confirmez votre nouvelle adresse grâce au lien envoyé à ${misAJour.email}.`,
+        })
+      } else {
+        toast.succes('Profil enregistré.')
+      }
     } catch (erreur) {
       setErreurGenerale(
         appliquerErreursServeur(erreur, setError, [
@@ -152,7 +153,6 @@ function SectionProfil() {
     <Carte titre="Profil">
       <form onSubmit={soumettre} noValidate className="flex flex-col gap-5">
         {erreurGenerale && <Alerte ton="erreur">{erreurGenerale}</Alerte>}
-        {message && <Alerte ton="succes">{message}</Alerte>}
         <div className="grid gap-5 sm:grid-cols-2">
           <ChampTexte
             libelle="Nom complet"
@@ -221,7 +221,6 @@ type ValeursMotDePasse = z.infer<typeof schemaMotDePasse>
 
 function SectionMotDePasse() {
   const changement = useChangerMotDePasse()
-  const [termine, setTermine] = useState(false)
   const [erreurGenerale, setErreurGenerale] = useState<string | null>(null)
 
   const {
@@ -237,11 +236,12 @@ function SectionMotDePasse() {
 
   const soumettre = handleSubmit(async (valeurs) => {
     setErreurGenerale(null)
-    setTermine(false)
     try {
       await changement.mutateAsync(valeurs)
       reset()
-      setTermine(true)
+      toast.succes('Mot de passe modifié.', {
+        detail: 'Vos autres sessions ont été fermées.',
+      })
     } catch (erreur) {
       setErreurGenerale(
         appliquerErreursServeur(erreur, setError, [
@@ -257,9 +257,6 @@ function SectionMotDePasse() {
     <Carte titre="Mot de passe">
       <form onSubmit={soumettre} noValidate className="flex flex-col gap-5">
         {erreurGenerale && <Alerte ton="erreur">{erreurGenerale}</Alerte>}
-        {termine && (
-          <Alerte ton="succes">Mot de passe modifié. Vos autres sessions ont été fermées.</Alerte>
-        )}
         <ChampTexte
           libelle="Mot de passe actuel"
           type="password"

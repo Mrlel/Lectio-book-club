@@ -312,6 +312,11 @@ describe('Fiche d’un livre', () => {
     await utilisateur.click(await screen.findByRole('button', { name: 'J’ai terminé ce livre' }))
 
     await waitFor(() => expect(corps).toEqual({ statut: 'termine' }))
+    // Confirmation éphémère, refermable.
+    const message = await screen.findByRole('status')
+    expect(message).toHaveTextContent('Livre terminé : il compte parmi vos livres lus.')
+    await utilisateur.click(within(message).getByRole('button', { name: 'Fermer le message' }))
+    expect(screen.queryByText(/Livre terminé/)).not.toBeInTheDocument()
     await waitFor(() =>
       expect(
         screen.queryByRole('button', { name: 'J’ai terminé ce livre' }),

@@ -224,6 +224,33 @@ describe('Lecteur', () => {
     await waitFor(() => expect(positions).toEqual([5]), { timeout: 2000 })
   })
 
+  it('agrandit le texte de la page courante, tourne les pages et revient au livre', async () => {
+    simulerSession()
+    servirEntree(avecFichier(5))
+    const utilisateur = userEvent.setup()
+    rendreApplication('/bibliotheque/e-1/lire')
+
+    const saisie = await screen.findByLabelText('Aller à la page')
+    await utilisateur.click(screen.getByRole('button', { name: 'Agrandir le texte' }))
+
+    expect(await screen.findByLabelText('Page 5 agrandie')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Zoom 125 %/ })).toBeInTheDocument()
+    await utilisateur.click(screen.getByRole('button', { name: 'Agrandir le texte' }))
+    expect(screen.getByRole('button', { name: /Zoom 150 %/ })).toBeInTheDocument()
+
+    // Les pages se tournent une à une, le livre caché suit.
+    await utilisateur.click(screen.getByRole('button', { name: 'Page suivante' }))
+    expect(saisie).toHaveValue(6)
+    expect(screen.getByLabelText('Page 6 agrandie')).toBeInTheDocument()
+    expect(livresOuverts[0]?.courante).toBe(5)
+
+    // « 0 » : retour au livre entier, à la même page.
+    await utilisateur.keyboard('0')
+    expect(screen.queryByLabelText('Page 6 agrandie')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Zoom 100 %/ })).toBeDisabled()
+    expect(saisie).toHaveValue(6)
+  })
+
   it('explique pourquoi un PDF ne s’ouvre pas et permet de réessayer', async () => {
     simulerSession()
     servirEntree(avecFichier())

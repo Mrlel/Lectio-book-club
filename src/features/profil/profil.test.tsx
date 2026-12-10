@@ -53,6 +53,7 @@ describe('Profil', () => {
 
     expect(await screen.findByRole('button', { name: 'Changer la photo' })).toBeInTheDocument()
     expect(envois).toEqual(['moi.jpg'])
+    expect(await screen.findByText('Photo de profil enregistrée.')).toBeInTheDocument()
     expect(container.querySelector(`img[src="${photo}"]`)).not.toBeNull()
 
     await utilisateur.click(screen.getByRole('button', { name: 'Retirer' }))

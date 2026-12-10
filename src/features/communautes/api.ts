@@ -108,6 +108,7 @@ export function useCreerCommunaute() {
   const queryClient = useQueryClient()
 
   return useMutation({
+    meta: { succes: 'Communauté créée.' },
     mutationFn: async (donnees: DonneesCommunaute) =>
       (await http.post<Enveloppe<Communaute>>('/communities', donnees)).data.data,
     onSuccess: (communaute) => {
@@ -144,6 +145,9 @@ export function useChangerImage(slug: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
+    meta: {
+      succes: (_d, image) => (image ? 'Image de la communauté enregistrée.' : 'Image retirée.'),
+    },
     mutationFn: async (image: File | null) => {
       if (!image) return (await http.delete<Enveloppe<Communaute>>(url(slug, '/image'))).data.data
       const corps = new FormData()
@@ -162,6 +166,9 @@ export function useChangerStatut(slug: string) {
   const apres = useApresModification(slug)
 
   return useMutation({
+    meta: {
+      succes: (_d, action) => (action === 'close' ? 'Communauté fermée.' : 'Communauté rouverte.'),
+    },
     mutationFn: async (action: 'close' | 'reopen') =>
       (await http.post<Enveloppe<Communaute>>(url(slug, `/${action}`))).data.data,
     onSuccess: apres,
@@ -172,6 +179,7 @@ export function useSupprimerCommunaute(slug: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
+    meta: { succes: 'Communauté supprimée.' },
     mutationFn: async (password: string) => {
       await http.delete(url(slug), { data: { password } })
     },
@@ -240,6 +248,7 @@ export function useChangerRole(slug: string) {
   const apres = useApresChangementMembres(slug)
 
   return useMutation({
+    meta: { succes: 'Rôle modifié.' },
     mutationFn: async ({ membreId, role }: { membreId: string; role: CodeRoleAttribuable }) =>
       (await http.patch<Enveloppe<MembreCommunaute>>(url(slug, `/members/${membreId}`), { role }))
         .data.data,
@@ -251,6 +260,7 @@ export function useExclureMembre(slug: string) {
   const apres = useApresChangementMembres(slug)
 
   return useMutation({
+    meta: { succes: 'Membre exclu de la communauté.' },
     mutationFn: async ({ membreId, motif }: { membreId: string; motif: string }) => {
       await http.delete(url(slug, `/members/${membreId}`), { data: motif ? { motif } : {} })
     },
@@ -262,6 +272,7 @@ export function useQuitterCommunaute(slug: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
+    meta: { succes: 'Vous avez quitté la communauté.' },
     mutationFn: async () => {
       await http.post(url(slug, '/leave'))
     },
@@ -276,6 +287,7 @@ export function useTransfererPropriete(slug: string) {
   const apres = useApresModification(slug)
 
   return useMutation({
+    meta: { succes: 'Propriété transférée.' },
     mutationFn: async ({ membreId, password }: { membreId: string; password: string }) =>
       (
         await http.post<Enveloppe<Communaute>>(url(slug, '/transfer-ownership'), {
@@ -307,6 +319,7 @@ export function useRejoindre() {
   const queryClient = useQueryClient()
 
   return useMutation({
+    meta: { succes: 'Bienvenue dans la communauté !' },
     mutationFn: async (code: string) =>
       (await http.post<Enveloppe<{ slug: string; nom: string }>>('/join', { code })).data.data,
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: cles.toutes }),
@@ -325,6 +338,7 @@ export function useDemanderAdhesion(slug: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
+    meta: { succes: 'Demande d’adhésion envoyée.' },
     mutationFn: async (message: string | null) =>
       (await http.post<Enveloppe<DemandeAdhesion>>(url(slug, '/join-requests'), { message })).data
         .data,
@@ -336,6 +350,7 @@ export function useAnnulerDemande() {
   const queryClient = useQueryClient()
 
   return useMutation({
+    meta: { succes: 'Demande annulée.' },
     mutationFn: async (id: string) => {
       await http.delete(`/my-join-requests/${encodeURIComponent(id)}`)
     },
@@ -379,6 +394,10 @@ export function useInviterLecteur(slug: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
+    meta: {
+      succes: (invitation) =>
+        `Invitation envoyée à ${(invitation as { destinataire?: { nom: string } | null }).destinataire?.nom ?? 'ce lecteur'}.`,
+    },
     mutationFn: async (pseudo: string) =>
       (await http.post<Enveloppe<Invitation>>(url(slug, '/invitations/direct'), { pseudo })).data
         .data,
@@ -393,6 +412,7 @@ export function useRevoquerInvitation(slug: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
+    meta: { succes: 'Invitation révoquée.' },
     mutationFn: async (id: string) => {
       await http.delete(url(slug, `/invitations/${encodeURIComponent(id)}`))
     },
@@ -420,6 +440,7 @@ export function useTraiterDemande(slug: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
+    meta: { succes: 'Demande traitée.' },
     mutationFn: async ({
       id,
       decision,
@@ -449,6 +470,7 @@ export function useLeverExclusion(slug: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
+    meta: { succes: 'Exclusion levée.' },
     mutationFn: async (id: string) => {
       await http.delete(url(slug, `/excluded-members/${encodeURIComponent(id)}`))
     },

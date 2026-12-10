@@ -96,6 +96,7 @@ export function useModifierMot(id: string) {
   const apres = useApresEcriture()
 
   return useMutation({
+    meta: { succes: 'Mot enregistré.' },
     mutationFn: async (donnees: Partial<DonneesMot>) =>
       (await http.patch<Enveloppe<MotVocabulaire>>(`/vocabulary/${id}`, donnees)).data.data,
     onSuccess: apres,
@@ -106,6 +107,7 @@ export function useSupprimerMot(id: string) {
   const apres = useApresEcriture()
 
   return useMutation({
+    meta: { succes: 'Mot supprimé.' },
     mutationFn: async () => {
       await http.delete(`/vocabulary/${id}`)
     },

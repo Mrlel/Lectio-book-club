@@ -1,7 +1,6 @@
 import { BookA, NotebookPen, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useSyncExternalStore } from 'react'
-import { Link } from 'react-router'
 import { BoutonLien } from '@/components/ui/Bouton'
 import { Logo } from '@/components/ui/Logo'
 import { useUtilisateur } from '@/features/auth/session'
@@ -64,15 +63,29 @@ export function AccueilPage() {
 
   return (
     <div className="pb-14">
-      <header className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-4 px-6 pt-6 sm:px-8">
-        <Logo className="text-[32px]" />
-        <nav aria-label="Navigation du site" className="flex flex-wrap items-center gap-5.5">
+      <header className="mx-auto flex max-w-[1180px] items-center justify-between gap-3 px-5 pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-8 sm:pt-6">
+        <Logo className="text-[26px] sm:text-[32px]" />
+        <nav aria-label="Navigation du site" className="flex items-center gap-3 sm:gap-5.5">
           {utilisateur ? (
-            <BoutonLien to="/tableau-de-bord">Mon tableau de bord</BoutonLien>
+            <BoutonLien
+              to="/tableau-de-bord"
+              className="max-sm:min-h-10 max-sm:px-4 max-sm:text-sm"
+            >
+              Mon tableau de bord
+            </BoutonLien>
           ) : (
             <>
-              <Link to="/connexion">Connexion</Link>
-              <BoutonLien to="/inscription">Créer un compte</BoutonLien>
+              <BoutonLien
+                to="/connexion"
+                variante="secondaire"
+                className="min-h-10 px-4 text-sm sm:min-h-12 sm:border-transparent sm:px-2 sm:text-base sm:hover:bg-transparent sm:hover:text-accent"
+              >
+                Connexion
+              </BoutonLien>
+              {/* Sur téléphone, « Commencer mon carnet » (sous les couvertures) mène à l'inscription. */}
+              <BoutonLien to="/inscription" className="max-sm:hidden">
+                Créer un compte
+              </BoutonLien>
             </>
           )}
         </nav>
@@ -85,13 +98,13 @@ export function AccueilPage() {
 
         <section
           aria-label="Des livres que l’on garde en mémoire"
-          className="flex flex-col gap-6 pt-12 pb-10 sm:gap-8 sm:pt-16 sm:pb-14"
+          className="flex flex-col gap-5 pt-9 pb-9 sm:gap-8 sm:pt-16 sm:pb-14"
         >
           <BandeLivres livres={BANDE_HAUTE} largeur={telephone ? 128 : 188} duree={55} />
           <BandeLivres livres={BANDE_BASSE} largeur={telephone ? 108 : 156} duree={65} inverse />
         </section>
 
-        <div className="mx-auto flex max-w-[1180px] flex-wrap justify-center gap-3 px-6 sm:px-8">
+        <div className="mx-auto flex max-w-[1180px] flex-wrap justify-center gap-3 px-5 max-sm:flex-col sm:px-8 max-sm:[&>*]:w-full">
           <BoutonLien to={utilisateur ? '/tableau-de-bord' : '/inscription'}>
             Commencer mon carnet
           </BoutonLien>
@@ -103,7 +116,7 @@ export function AccueilPage() {
         <section
           id="fonctions"
           aria-label="Fonctions"
-          className="mx-auto mt-16 flex max-w-[1180px] flex-wrap gap-8 px-6 sm:mt-20 sm:px-8"
+          className="mx-auto mt-14 flex max-w-[1180px] flex-wrap gap-8 px-5 sm:mt-20 sm:px-8"
         >
           {FONCTIONS.map(({ icone: Icone, titre, texte }) => (
             <div key={titre} className="flex-[1_1_260px] border-t border-ligne-forte pt-5">

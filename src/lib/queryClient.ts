@@ -1,5 +1,6 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
 import { ErreurApi } from './http'
+import { toast } from './toast'
 
 const CLE_UTILISATEUR = ['utilisateur']
 
@@ -21,7 +22,15 @@ export function creerQueryClient(): QueryClient {
 
   const queryClient: QueryClient = new QueryClient({
     queryCache: new QueryCache({ onError: surErreur }),
-    mutationCache: new MutationCache({ onError: surErreur }),
+    mutationCache: new MutationCache({
+      onError: surErreur,
+      // Confirmation déclarée par l'action (`meta.succes`), affichée en toast.
+      onSuccess: (donnees, variables, _contexte, mutation) => {
+        const succes = mutation.meta?.succes
+        const texte = typeof succes === 'function' ? succes(donnees, variables) : succes
+        if (texte) toast.succes(texte)
+      },
+    }),
     defaultOptions: {
       queries: {
         staleTime: 30_000,

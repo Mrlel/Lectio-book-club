@@ -5,6 +5,8 @@ import { Alerte } from '@/components/ui/Alerte'
 import { Bouton } from '@/components/ui/Bouton'
 import { estAnnulation, messageErreurPdf, ouvrirPdf, rendrePage, viderCanevas } from '../pdf'
 import { CommandesLecteur } from './CommandesLecteur'
+import { NIVEAUX_ZOOM } from '../zoom'
+import { CommandesZoom, PageZoomee } from './Zoom'
 import '../lecteur.css'
 
 interface PageDuLivre {
@@ -53,6 +55,11 @@ export function LecteurPdf({ url, pageInitiale = 1, onPageChange }: Props) {
   const [total, setTotal] = useState(0)
   const [double, setDouble] = useState(false)
   const [essai, setEssai] = useState(0)
+  // Zoom : 1 = le livre ajusté à l'écran ; au-delà, la page courante agrandie.
+  const [zoom, setZoom] = useState(1)
+  const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null)
+  // Largeur d'une page du livre au moment du zoom : base des agrandissements.
+  const [largeurPage, setLargeurPage] = useState(0)
   const rappel = useRef(onPageChange)
 
   useEffect(() => {
@@ -180,6 +187,7 @@ export function LecteurPdf({ url, pageInitiale = 1, onPageChange }: Props) {
           void rendreAutour(flip?.getCurrentPageIndex() ?? 0)
         })
 
+        setPdf(document)
         setTotal(nombre)
         setPage(depart + 1)
         setDouble(flip.getOrientation() === 'landscape')
@@ -210,6 +218,7 @@ export function LecteurPdf({ url, pageInitiale = 1, onPageChange }: Props) {
       })
       flip?.destroy()
       livre.current = null
+      setPdf(null)
       conteneur.replaceChildren()
       void tache.destroy()
     }
@@ -228,8 +237,45 @@ export function LecteurPdf({ url, pageInitiale = 1, onPageChange }: Props) {
     },
     [total],
   )
-  const suivante = useCallback(() => livre.current?.flipNext(), [])
-  const precedente = useCallback(() => livre.current?.flipPrev(), [])
+  /** En vue agrandie : une page à la fois, le livre (caché) suit sans animation. */
+  const allerZoome = useCallback(
+    (cible: number) => {
+      if (total === 0) return
+      const numero = Math.min(Math.max(cible, 1), total)
+      setPage(numero)
+      livre.current?.turnToPage(numero - 1)
+      rappel.current?.(numero, total, false)
+    },
+    [total],
+  )
+  const suivante = useCallback(
+    () => (zoom > 1 ? allerZoome(page + 1) : livre.current?.flipNext()),
+    [zoom, page, allerZoome],
+  )
+  const precedente = useCallback(
+    () => (zoom > 1 ? allerZoome(page - 1) : livre.current?.flipPrev()),
+    [zoom, page, allerZoome],
+  )
+
+  const changerZoom = useCallback((niveau: number) => {
+    const valeur = Math.min(Math.max(niveau, NIVEAUX_ZOOM[0]!), NIVEAUX_ZOOM.at(-1)!)
+    if (valeur > 1) {
+      setLargeurPage(
+        (actuelle) => actuelle || Math.round(livre.current?.getBoundsRect().pageWidth ?? 0),
+      )
+    } else {
+      setLargeurPage(0)
+    }
+    setZoom(valeur)
+  }, [])
+  const zoomer = useCallback(
+    (sens: 1 | -1) => {
+      const index = NIVEAUX_ZOOM.indexOf(zoom)
+      const suivant = NIVEAUX_ZOOM[Math.min(Math.max(index + sens, 0), NIVEAUX_ZOOM.length - 1)]
+      if (suivant !== undefined) changerZoom(suivant)
+    },
+    [zoom, changerZoom],
+  )
 
   // Flèches gauche et droite (hors champs de saisie), Début et Fin.
   useEffect(() => {
@@ -243,8 +289,12 @@ export function LecteurPdf({ url, pageInitiale = 1, onPageChange }: Props) {
         ArrowLeft: precedente,
         PageDown: suivante,
         PageUp: precedente,
-        Home: () => aller(1),
-        End: () => aller(total),
+        Home: () => (zoom > 1 ? allerZoome(1) : aller(1)),
+        End: () => (zoom > 1 ? allerZoome(total) : aller(total)),
+        '+': () => zoomer(1),
+        '=': () => zoomer(1),
+        '-': () => zoomer(-1),
+        '0': () => changerZoom(1),
       }
       const action = actions[evenement.key]
       if (action) {
@@ -254,7 +304,7 @@ export function LecteurPdf({ url, pageInitiale = 1, onPageChange }: Props) {
     }
     window.addEventListener('keydown', touche)
     return () => window.removeEventListener('keydown', touche)
-  }, [etat, suivante, precedente, aller, total])
+  }, [etat, suivante, precedente, aller, allerZoome, total, zoom, zoomer, changerZoom])
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
@@ -266,8 +316,16 @@ export function LecteurPdf({ url, pageInitiale = 1, onPageChange }: Props) {
           ref={hote}
           aria-roledescription="livre"
           aria-label={total ? `Livre, page ${page} sur ${total}` : 'Livre'}
-          className={`lecteur-pdf h-full w-full ${etat === 'pret' ? 'lecteur-pdf--pret' : ''}`}
+          className={`lecteur-pdf h-full w-full ${etat === 'pret' ? 'lecteur-pdf--pret' : ''} ${zoom > 1 ? 'invisible' : ''}`}
         />
+        {etat === 'pret' && zoom > 1 && pdf && (
+          <PageZoomee
+            document={pdf}
+            numero={page}
+            largeur={Math.max(largeurPage, 280) * zoom}
+            onZoom={zoomer}
+          />
+        )}
         {etat === 'chargement' && (
           <output className="absolute inset-0 flex flex-col items-center justify-center gap-3">
             <span className="lecteur-pdf__sablier" aria-hidden="true" />
@@ -297,14 +355,17 @@ export function LecteurPdf({ url, pageInitiale = 1, onPageChange }: Props) {
         )}
       </div>
       {etat === 'pret' && (
-        <CommandesLecteur
-          page={page}
-          total={total}
-          double={double}
-          onPrecedente={precedente}
-          onSuivante={suivante}
-          onAller={aller}
-        />
+        <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
+          <CommandesLecteur
+            page={page}
+            total={total}
+            double={double && zoom === 1}
+            onPrecedente={precedente}
+            onSuivante={suivante}
+            onAller={zoom > 1 ? allerZoome : aller}
+          />
+          <CommandesZoom zoom={zoom} onZoomer={zoomer} onReinitialiser={() => changerZoom(1)} />
+        </div>
       )}
     </div>
   )

@@ -46,6 +46,7 @@ export function useCreerObjectif() {
   const rafraichir = useApresChangement()
 
   return useMutation({
+    meta: { succes: 'Objectif créé.' },
     mutationFn: async (donnees: DonneesObjectif) =>
       (await http.post<Enveloppe<Objectif>>('/goals', donnees)).data.data,
     onSuccess: rafraichir,
@@ -56,6 +57,7 @@ export function useModifierObjectif() {
   const rafraichir = useApresChangement()
 
   return useMutation({
+    meta: { succes: 'Objectif enregistré.' },
     mutationFn: async ({ id, ...donnees }: ModificationObjectif & { id: string }) =>
       (await http.patch<Enveloppe<Objectif>>(`/goals/${id}`, donnees)).data.data,
     onSuccess: rafraichir,
@@ -66,6 +68,7 @@ export function useSupprimerObjectif() {
   const queryClient = useQueryClient()
 
   return useMutation({
+    meta: { succes: 'Objectif supprimé.' },
     mutationFn: async (id: string) => {
       await http.delete(`/goals/${id}`)
     },

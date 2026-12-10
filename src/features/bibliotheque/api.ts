@@ -166,6 +166,7 @@ export function useAjouterLivre() {
   const rafraichir = useRafraichir()
 
   return useMutation({
+    meta: { succes: 'Livre ajouté à votre bibliothèque.' },
     mutationFn: async (donnees: DonneesAjout) =>
       (await http.post<Enveloppe<EntreeBibliotheque>>('/my-library', donnees)).data.data,
     onSuccess: rafraichir,
@@ -187,6 +188,7 @@ export function useRetirerLivre(id: string) {
   const rafraichir = useRafraichir()
 
   return useMutation({
+    meta: { succes: 'Livre retiré de votre bibliothèque.' },
     mutationFn: async () => {
       await http.delete(`/my-library/${id}`)
     },
@@ -203,6 +205,7 @@ export function useModifierFiche(entreeId: string, livreId: string) {
   const rafraichir = useRafraichir()
 
   return useMutation({
+    meta: { succes: 'Fiche du livre enregistrée.' },
     mutationFn: async (donnees: Partial<DonneesFiche>) =>
       (await http.patch<Enveloppe<Livre>>(`/books/${livreId}`, donnees)).data.data,
     onSuccess: () => {

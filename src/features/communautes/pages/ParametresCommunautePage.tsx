@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Lock } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 import { z } from 'zod'
@@ -37,6 +37,7 @@ import { ChoixVisibilite } from '../components/ChoixVisibilite'
 import { estProprietaire, peut } from '../roles'
 import { schemaCommunaute } from '../schemas'
 import { useCommunauteCourante } from '../contexte'
+import { toast } from '@/lib/toast'
 
 export function ParametresCommunautePage() {
   const communaute = useCommunauteCourante()
@@ -89,34 +90,11 @@ function SectionImage() {
   )
 }
 
-/** Message de confirmation discret, affiché quelques secondes après un enregistrement. */
-function useConfirmation() {
-  const [visible, setVisible] = useState(false)
-
-  useEffect(() => {
-    if (!visible) return
-    const minuteur = setTimeout(() => setVisible(false), 4000)
-
-    return () => clearTimeout(minuteur)
-  }, [visible])
-
-  return [visible, () => setVisible(true)] as const
-}
-
-function Enregistre({ visible }: { visible: boolean }) {
-  return (
-    <output className="text-[13px] text-succes">
-      {visible ? 'Modifications enregistrées.' : ''}
-    </output>
-  )
-}
-
 type ValeursInformations = z.infer<typeof schemaCommunaute>
 
 function SectionInformations() {
   const communaute = useCommunauteCourante()
   const modification = useModifierCommunaute(communaute.slug)
-  const [enregistre, signalerEnregistre] = useConfirmation()
   const [erreurGenerale, setErreurGenerale] = useState<string | null>(null)
 
   const {
@@ -146,7 +124,7 @@ function SectionInformations() {
         description: misAJour.description ?? '',
         visibilite: misAJour.visibilite,
       })
-      signalerEnregistre()
+      toast.succes('Modifications enregistrées.')
     } catch (erreur) {
       setErreurGenerale(
         appliquerErreursServeur(erreur, setError, ['nom', 'description', 'visibilite']),
@@ -175,7 +153,6 @@ function SectionInformations() {
           erreur={errors.visibilite?.message}
         />
         <div className="flex flex-wrap items-center justify-end gap-3">
-          <Enregistre visible={enregistre} />
           <Bouton type="submit" enCours={modification.isPending} disabled={!isDirty}>
             Enregistrer
           </Bouton>
@@ -213,7 +190,6 @@ function SectionAdhesion() {
 function FormulaireAdhesion({ parametres }: { parametres: ParametresCommunaute }) {
   const communaute = useCommunauteCourante()
   const modification = useModifierParametres(communaute.slug)
-  const [enregistre, signalerEnregistre] = useConfirmation()
   const [erreurGenerale, setErreurGenerale] = useState<string | null>(null)
 
   const versFormulaire = (p: ParametresCommunaute): ValeursAdhesion => ({
@@ -242,7 +218,7 @@ function FormulaireAdhesion({ parametres }: { parametres: ParametresCommunaute }
         regles: valeurs.regles.trim() || null,
       })
       reset(versFormulaire(misAJour))
-      signalerEnregistre()
+      toast.succes('Modifications enregistrées.')
     } catch (erreur) {
       setErreurGenerale(
         appliquerErreursServeur(erreur, setError, [
@@ -284,7 +260,6 @@ function FormulaireAdhesion({ parametres }: { parametres: ParametresCommunaute }
         {...register('regles')}
       />
       <div className="flex flex-wrap items-center justify-end gap-3">
-        <Enregistre visible={enregistre} />
         <Bouton type="submit" enCours={modification.isPending} disabled={!isDirty}>
           Enregistrer
         </Bouton>
@@ -317,7 +292,6 @@ function MatricePermissions({ configuration }: { configuration: ConfigurationPer
   const communaute = useCommunauteCourante()
   const modification = useModifierPermissions(communaute.slug)
   const [matrice, setMatrice] = useState(configuration.matrice)
-  const [enregistre, signalerEnregistre] = useConfirmation()
 
   const modifiee = JSON.stringify(matrice) !== JSON.stringify(configuration.matrice)
   const groupes = new Map<string, ConfigurationPermissions['permissions']>()
@@ -382,7 +356,6 @@ function MatricePermissions({ configuration }: { configuration: ConfigurationPer
         </table>
       </div>
       <div className="flex flex-wrap items-center justify-end gap-3">
-        <Enregistre visible={enregistre} />
         <Bouton
           variante="secondaire"
           disabled={!modifiee || modification.isPending}
@@ -397,7 +370,7 @@ function MatricePermissions({ configuration }: { configuration: ConfigurationPer
             modification.mutate(matrice, {
               onSuccess: (nouvelle) => {
                 setMatrice(nouvelle.matrice)
-                signalerEnregistre()
+                toast.succes('Modifications enregistrées.')
               },
             })
           }

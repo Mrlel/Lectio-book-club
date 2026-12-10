@@ -59,6 +59,7 @@ export function useCreerCarnet() {
   const apres = useApresEcriture()
 
   return useMutation({
+    meta: { succes: 'Carnet créé.' },
     mutationFn: async (donnees: DonneesCarnet) =>
       (await http.post<Enveloppe<Carnet>>('/notebooks', donnees)).data.data,
     onSuccess: apres,
@@ -69,6 +70,7 @@ export function useModifierCarnet(id: string) {
   const apres = useApresEcriture()
 
   return useMutation({
+    meta: { succes: 'Carnet enregistré.' },
     mutationFn: async (donnees: Partial<DonneesCarnet>) =>
       (await http.patch<Enveloppe<Carnet>>(`/notebooks/${id}`, donnees)).data.data,
     onSuccess: apres,
@@ -79,6 +81,7 @@ export function useArchiverCarnet(id: string) {
   const apres = useApresEcriture()
 
   return useMutation({
+    meta: { succes: (_d, archiver) => (archiver ? 'Carnet archivé.' : 'Carnet désarchivé.') },
     mutationFn: async (archiver: boolean) =>
       (await http.post<Enveloppe<Carnet>>(`/notebooks/${id}/${archiver ? 'archive' : 'unarchive'}`))
         .data.data,
@@ -91,6 +94,7 @@ export function useSupprimerCarnet(id: string) {
   const apres = useApresEcriture()
 
   return useMutation({
+    meta: { succes: 'Carnet supprimé.' },
     mutationFn: async () => {
       await http.delete(`/notebooks/${id}`)
     },

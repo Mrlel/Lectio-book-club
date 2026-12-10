@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll } from 'vitest'
+import { toast } from '@/lib/toast'
 import { serveurTest } from './serveur'
 
 /*
@@ -12,5 +13,7 @@ beforeAll(() => serveurTest.listen({ onUnhandledFrame: 'error' }))
 afterEach(() => {
   serveurTest.resetHandlers()
   cleanup()
+  // Les messages éphémères sont globaux : chaque test repart d'une pile vide.
+  toast.vider()
 })
 afterAll(() => serveurTest.close())

@@ -29,6 +29,7 @@ export function useChangerPhoto() {
   const queryClient = useQueryClient()
 
   return useMutation({
+    meta: { succes: (_d, photo) => (photo ? 'Photo de profil enregistrée.' : 'Photo retirée.') },
     mutationFn: async (photo: File | null) => {
       if (!photo) return (await http.delete<Enveloppe<Utilisateur>>('/profile/photo')).data.data
       const corps = new FormData()
@@ -75,6 +76,7 @@ export function useFermerSession() {
   const queryClient = useQueryClient()
 
   return useMutation({
+    meta: { succes: 'Session fermée.' },
     mutationFn: async (empreinte: string) => {
       await http.delete(`/profile/sessions/${encodeURIComponent(empreinte)}`)
     },
@@ -86,6 +88,7 @@ export function useFermerAutresSessions() {
   const queryClient = useQueryClient()
 
   return useMutation({
+    meta: { succes: 'Vos autres sessions ont été fermées.' },
     mutationFn: async (password: string) => {
       await http.delete('/profile/sessions', { data: { password } })
     },

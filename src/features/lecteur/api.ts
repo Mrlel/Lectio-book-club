@@ -98,6 +98,7 @@ export function useDeposerPdf(entree: CibleDepot) {
   const rafraichir = useRafraichirEntree(entree.id)
 
   return useMutation({
+    meta: { succes: 'Fichier PDF ajouté.' },
     mutationFn: ({
       fichier,
       onProgression,
@@ -113,6 +114,7 @@ export function useRetirerFichier(entreeId: string) {
   const rafraichir = useRafraichirEntree(entreeId)
 
   return useMutation({
+    meta: { succes: 'Fichier PDF retiré.' },
     mutationFn: async () => {
       await http.delete(`/my-library/${entreeId}/file`)
     },

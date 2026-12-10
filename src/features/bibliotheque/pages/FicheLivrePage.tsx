@@ -32,6 +32,7 @@ import { Couverture } from '../components/Couverture'
 import { libelleFormat, libelleLangue, libelleStatut, ROLES_AUTEUR, tonStatut } from '../libelles'
 import { schemaSuivi, suiviDepuisEntree, versDonneesSuivi } from '../schemas'
 import type { ValeursSuivi } from '../schemas'
+import { toast } from '@/lib/toast'
 
 /** Fiche détaillée d'un livre de ma bibliothèque. */
 export function FicheLivrePage() {
@@ -337,7 +338,12 @@ function Actions({ entree }: { entree: EntreeBibliotheque }) {
           icone={<BookCheck aria-hidden="true" className="size-4.5" />}
           disabled={!utilisateur.email_verifie}
           enCours={fin.isPending}
-          onClick={() => fin.mutate({ statut: 'termine' })}
+          onClick={() =>
+            fin.mutate(
+              { statut: 'termine' },
+              { onSuccess: () => toast.succes('Livre terminé : il compte parmi vos livres lus.') },
+            )
+          }
         >
           J’ai terminé ce livre
         </Bouton>
@@ -413,7 +419,7 @@ function MonSuivi({ entree }: { entree: EntreeBibliotheque }) {
     setMessage(null)
     try {
       await modification.mutateAsync(versDonneesSuivi(valeurs))
-      setMessage({ ton: 'succes', texte: 'Suivi enregistré.' })
+      toast.succes('Suivi enregistré.')
     } catch (erreur) {
       const general = appliquerErreursServeur(erreur, form.setError, [
         'statut',

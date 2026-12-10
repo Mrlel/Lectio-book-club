@@ -384,11 +384,6 @@ function InviterLecteur() {
           }}
         />
         {invitation.isError && !erreur && <Alerte ton="erreur">{invitation.error.message}</Alerte>}
-        {invitation.isSuccess && (
-          <Alerte ton="succes">
-            Invitation envoyée à {invitation.data.destinataire?.nom ?? 'ce lecteur'}.
-          </Alerte>
-        )}
         <div>
           <Bouton type="submit" enCours={invitation.isPending} disabled={pseudo.trim() === ''}>
             Inviter
