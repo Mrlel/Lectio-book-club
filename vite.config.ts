@@ -24,6 +24,12 @@ export default defineConfig(({ mode }) => {
     build: {
       rollupOptions: {
         output: {
+          // Le travailleur de PDF.js est livré en « .js » : certains hébergeurs (Hostinger)
+          // servent les « .mjs » en text/plain, et le navigateur refuse de les exécuter.
+          assetFileNames: ({ names }) =>
+            names.some((nom) => nom.endsWith('.mjs'))
+              ? 'assets/[name]-[hash].js'
+              : 'assets/[name]-[hash][extname]',
           // Bibliothèques dans des fichiers distincts : mises en cache par le
           // navigateur indépendamment du code de l'application.
           manualChunks: {
