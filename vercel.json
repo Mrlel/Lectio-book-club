@@ -3,15 +3,15 @@
   "rewrites": [
     {
       "source": "/api/:chemin*",
-      "destination": "https://nice-darkviolet-peafowl-91.hostingersite.com/api/:chemin*"
+      "destination": "https://flying-floralwhite-tiger-95.hostingersite.com/api/:chemin*"
     },
     {
       "source": "/sanctum/:chemin*",
-      "destination": "https://nice-darkviolet-peafowl-91.hostingersite.com/sanctum/:chemin*"
+      "destination": "https://flying-floralwhite-tiger-95.hostingersite.com/sanctum/:chemin*"
     },
     {
       "source": "/storage/:chemin*",
-      "destination": "https://nice-darkviolet-peafowl-91.hostingersite.com/storage/:chemin*"
+      "destination": "https://flying-floralwhite-tiger-95.hostingersite.com/storage/:chemin*"
     },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
