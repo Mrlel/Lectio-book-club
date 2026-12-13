@@ -3,15 +3,15 @@
   "rewrites": [
     {
       "source": "/api/:chemin*",
-      "destination": "https://flying-floralwhite-tiger-95.hostingersite.com/api/:chemin*"
+      "destination": "https://lectorum.cent4a-global.com/api/:chemin*"
     },
     {
       "source": "/sanctum/:chemin*",
-      "destination": "https://flying-floralwhite-tiger-95.hostingersite.com/sanctum/:chemin*"
+      "destination": "https://lectorum.cent4a-global.com/sanctum/:chemin*"
     },
     {
       "source": "/storage/:chemin*",
-      "destination": "https://flying-floralwhite-tiger-95.hostingersite.com/storage/:chemin*"
+      "destination": "https://lectorum.cent4a-global.com/storage/:chemin*"
     },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
